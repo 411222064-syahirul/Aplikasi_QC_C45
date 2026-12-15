@@ -25,10 +25,7 @@ Atau jika mengunduh berformat `.zip`, cukup ekstrak file tersebut dan buka termi
 
 Aplikasi Flask ini membutuhkan file konfigurasi keamanan dan database yang disembunyikan (_ignored_ oleh Git). User harus membuat konfigurasinya secara manual:
 
-1. Copy file `.env.example` lalu ubah namanya (rename) menjadi `.env`.
-   - Di terminal (Linux/Mac): `cp .env.example .env`
-   - Di Windows CMD: `copy .env.example .env`
-2. Buka file `.env` tersebut dengan Text Editor (seperti Notepad/VS Code) dan sesuaikan pengaturannya, terutama di bagian `DB_USER` dan `DB_PASSWORD`.
+1. Buka file `.env` tersebut dengan Text Editor (seperti Notepad/VS Code) dan sesuaikan pengaturannya, terutama di bagian `DB_USER` dan `DB_PASSWORD`.
    _Catatan: Jika menggunakan XAMPP default, biarkan `DB_USER=root` dan `DB_PASSWORD=` (kosongkan)._
 
 ### 3. Menginstal Dependensi Python (Libraries)
