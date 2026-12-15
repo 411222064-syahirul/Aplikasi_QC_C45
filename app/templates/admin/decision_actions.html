@@ -1,0 +1,92 @@
+{% extends "base.html" %} {% block title %}Decision Action{% endblock %} {%
+block page_title %}Decision Action{% endblock %} {% block page_subtitle %}Daftar
+tindakan keputusan QC Hold{% endblock %} {% block topbar_actions %} {% endblock
+%} {% block content %}
+
+<!-- Info Cards -->
+<div class="stats-grid mb-2" style="grid-template-columns: repeat(3, 1fr)">
+  <div
+    class="stat-card"
+    style="--stat-color: var(--info); --stat-soft: var(--info-soft)"
+  >
+    <div class="stat-icon"><i class="ri-refresh-line"></i></div>
+    <div>
+      <div class="stat-value" style="font-size: 16px">
+        REWORK
+        <span
+          class="badge badge-success"
+          style="font-size: 10px; margin-left: 6px"
+          >YES</span
+        >
+      </div>
+      <div class="stat-label">Proses ulang produksi</div>
+    </div>
+  </div>
+  <div
+    class="stat-card"
+    style="--stat-color: var(--warning); --stat-soft: var(--warning-soft)"
+  >
+    <div class="stat-icon"><i class="ri-tools-line"></i></div>
+    <div>
+      <div class="stat-value" style="font-size: 16px">
+        DISPOSISI
+        <span
+          class="badge badge-success"
+          style="font-size: 10px; margin-left: 6px"
+          >YES</span
+        >
+      </div>
+      <div class="stat-label">Turun kelas / disposisi penggunaan khusus</div>
+    </div>
+  </div>
+  <div
+    class="stat-card"
+    style="--stat-color: var(--danger); --stat-soft: var(--danger-soft)"
+  >
+    <div class="stat-icon"><i class="ri-delete-bin-line"></i></div>
+    <div>
+      <div class="stat-value" style="font-size: 16px">
+        DISPOSAL
+        <span
+          class="badge badge-danger"
+          style="font-size: 10px; margin-left: 6px"
+          >NO</span
+        >
+      </div>
+      <div class="stat-label">Buang / Scrap (tidak bisa diselamatkan)</div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">
+        <i class="ri-focus-3-line"></i> Daftar Decision Action
+      </div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table id="action-table">
+      <thead>
+        <tr>
+          <th>Kode Action</th>
+          <th>Label</th>
+          <th>Status Keputusan</th>
+          <th>Deskripsi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td colspan="5" class="table-empty"><div class="spinner"></div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %} {% block scripts %}
+<script>
+  ActionPage.load();
+</script>
+{% endblock %}

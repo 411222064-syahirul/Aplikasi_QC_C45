@@ -1,0 +1,427 @@
+{% extends "qc_line/base.html" %} {% block title %}Dashboard — QC Line{%
+endblock %} {% block page_title %}Dashboard{% endblock %} {% block page_subtitle
+%}Ringkasan data inspeksi QC Hold Anda{% endblock %} {% block content %}
+
+<!-- Welcome Banner -->
+<div
+  class="card mb-2"
+  style="
+    background: linear-gradient(
+      135deg,
+      rgba(63, 185, 80, 0.15),
+      rgba(88, 166, 255, 0.1)
+    );
+    border: 1px solid rgba(63, 185, 80, 0.2);
+  "
+>
+  <div
+    style="display: flex; align-items: center; gap: 16px; padding: 20px 24px"
+  >
+    <div
+      style="
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: var(--success-soft);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        color: var(--success);
+      "
+    >
+      <i class="ri-user-star-line"></i>
+    </div>
+    <div>
+      <div
+        style="
+          font-size: 18px;
+          font-weight: 700;
+          color: var(--text-primary);
+          margin-bottom: 2px;
+        "
+      >
+        Selamat Datang, {{ current_user.full_name or current_user.username }}!
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Info banner: hak akses qc_line -->
+<div
+  class="flash-msg"
+  style="
+    background: var(--info-soft, rgba(59, 130, 246, 0.08));
+    border: 1px solid var(--info, #3b82f6);
+    color: var(--text-primary);
+    margin-bottom: 20px;
+    border-radius: 8px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  "
+>
+  <i
+    class="ri-information-line"
+    style="color: var(--info, #3b82f6); font-size: 18px"
+  ></i>
+  <span>
+    <strong>Hak Akses Anda:</strong> Anda dapat <strong>membuat</strong> data QC
+    Hold baru. Untuk melihat riwayat, data yang tampil hanyalah QC Hold
+    berstatus <strong>CLOSE</strong>. Keputusan tindakan diisi oleh Kepala QC.
+  </span>
+</div>
+
+<!-- Stat Cards -->
+<div class="stats-grid mb-2">
+  <div
+    class="stat-card"
+    style="--stat-color: var(--accent); --stat-soft: var(--accent-soft)"
+  >
+    <div class="stat-icon"><i class="ri-clipboard-line"></i></div>
+    <div>
+      <div class="stat-value">{{ stats.total_qc_hold }}</div>
+      <div class="stat-label">Total QC Hold Saya</div>
+    </div>
+  </div>
+  <div
+    class="stat-card"
+    style="--stat-color: var(--warning); --stat-soft: var(--warning-soft)"
+  >
+    <div class="stat-icon"><i class="ri-folder-open-line"></i></div>
+    <div>
+      <div class="stat-value">{{ stats.total_open }}</div>
+      <div class="stat-label">QC Hold OPEN</div>
+    </div>
+  </div>
+  <div
+    class="stat-card"
+    style="--stat-color: var(--success); --stat-soft: var(--success-soft)"
+  >
+    <div class="stat-icon"><i class="ri-folder-shield-line"></i></div>
+    <div>
+      <div class="stat-value">{{ stats.total_close }}</div>
+      <div class="stat-label">QC Hold CLOSE</div>
+    </div>
+  </div>
+  <div
+    class="stat-card"
+    style="--stat-color: var(--danger); --stat-soft: var(--danger-soft)"
+  >
+    <div class="stat-icon"><i class="ri-close-circle-line"></i></div>
+    <div>
+      <div class="stat-value">{{ stats.total_ng }}</div>
+      <div class="stat-label">Total Qty NG</div>
+    </div>
+  </div>
+  <div
+    class="stat-card"
+    style="--stat-color: var(--success); --stat-soft: var(--success-soft)"
+  >
+    <div class="stat-icon"><i class="ri-check-double-line"></i></div>
+    <div>
+      <div class="stat-value">{{ stats.total_ok }}</div>
+      <div class="stat-label">Total Qty OK</div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row 1: Line & OK/NG -->
+<div class="grid-2 mb-2">
+  <!-- Line Chart: Monthly Trend -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <i class="ri-line-chart-line"></i> Tren Produk NG Saya (6 Bulan)
+      </div>
+    </div>
+    <div class="chart-container">
+      <canvas id="qcl-chart-monthly"></canvas>
+    </div>
+  </div>
+
+  <!-- Pie: OK vs NG -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <i class="ri-donut-chart-line"></i> Qty OK vs NG
+      </div>
+    </div>
+    <div class="chart-container" style="height: 280px">
+      <canvas id="qcl-chart-ok-ng"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row 2: Defect & Status -->
+<div class="grid-2 mb-2">
+  <!-- Pie: Defect Category -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <i class="ri-pie-chart-2-line"></i> Distribusi Kategori Defect
+      </div>
+    </div>
+    <div class="chart-container" style="height: 280px">
+      <canvas id="qcl-chart-defect"></canvas>
+    </div>
+  </div>
+
+  <!-- Pie: Status QC Hold -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <i class="ri-pie-chart-2-line"></i> Komposisi Status QC Hold
+      </div>
+    </div>
+    <div class="chart-container" style="height: 280px">
+      <canvas id="qcl-chart-status"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Table: Recent QC Holds -->
+<div class="card">
+  <div
+    class="card-header"
+    style="display: flex; justify-content: space-between; align-items: center"
+  >
+    <div class="card-title">
+      <i class="ri-history-line"></i> QC Hold Terbaru Saya
+    </div>
+    <div class="card-actions">
+      <a
+        href="{{ url_for('qc_line.qc_hold_page') }}"
+        class="btn btn-sm btn-outline"
+        style="
+          border: 1px solid var(--border-color);
+          background: transparent;
+          color: var(--text-primary);
+          font-size: 13px;
+          padding: 6px 12px;
+          border-radius: 6px;
+          text-decoration: none;
+        "
+        >Lihat Semua</a
+      >
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Tanggal</th>
+          <th>QC Code</th>
+          <th>Produk</th>
+          <th>Qty NG</th>
+          <th>Defect</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for qc in recent_qc_holds %}
+        <tr>
+          <td class="text-small text-muted" style="white-space: nowrap">
+            {{ qc.inspection_date.strftime('%d %b %Y %H:%M') if
+            qc.inspection_date else '-' }}
+          </td>
+          <td class="fw-bold">{{ qc.qc_code }}</td>
+          <td>
+            {{ qc.product_category.name if qc.product_category else '-' }}
+          </td>
+          <td><span class="badge badge-danger">{{ qc.qty_ng }}</span></td>
+          <td class="text-small">
+            {{ qc.defect_category.name if qc.defect_category else '-' }}
+          </td>
+          <td>
+            {% if qc.status == 'OPEN' %}
+            <span class="badge badge-warning">OPEN</span>
+            {% else %}
+            <span class="badge badge-success">CLOSE</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" class="table-empty">
+            <i
+              class="ri-inbox-line"
+              style="
+                font-size: 24px;
+                display: block;
+                margin-bottom: 8px;
+                opacity: 0.5;
+              "
+            ></i>
+            Belum ada data QC Hold
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %} {% block scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const chartColors = ['#2f81f7','#3fb950','#d29922','#f85149','#a371f7','#f0883e','#58a6ff','#79c0ff'];
+
+    // Monthly NG Trend Line Chart
+    const monthlyData = {{ monthly_data | tojson }};
+    const ctxMonthly = document.getElementById('qcl-chart-monthly');
+    if (ctxMonthly) {
+      new Chart(ctxMonthly, {
+        type: 'line',
+        data: {
+          labels: monthlyData.length > 0 ? monthlyData.map(m => m.month) : ['Bulan Ini'],
+          datasets: [{
+            label: 'Jumlah NG',
+            data: monthlyData.length > 0 ? monthlyData.map(m => m.count) : [0],
+            borderColor: '#f85149',
+            backgroundColor: 'rgba(248,81,73,0.1)',
+            fill: true,
+            tension: 0.4,
+            pointRadius: 4,
+            pointBackgroundColor: '#f85149',
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            datalabels: {
+              color: '#fff',
+              font: { weight: 'bold', size: 10 },
+              formatter: Math.round,
+              anchor: 'end',
+              align: 'start',
+              offset: -20,
+              display: ctx => ctx.dataset.data[ctx.dataIndex] > 0,
+            }
+          },
+          scales: {
+            x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#8b949e', font: { size: 11 } } },
+            y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#8b949e', font: { size: 11 } }, beginAtZero: true },
+          }
+        }
+      });
+    }
+
+    // OK vs NG Pie Chart
+    const ctxOkNg = document.getElementById('qcl-chart-ok-ng');
+    if (ctxOkNg) {
+      new Chart(ctxOkNg, {
+        type: 'doughnut',
+        data: {
+          labels: ['OK', 'NG'],
+          datasets: [{
+            data: [{{ stats.total_ok }}, {{ stats.total_ng }}],
+            backgroundColor: ['#3fb950', '#f85149'],
+            borderWidth: 0,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { color: '#8b949e', padding: 12, font: { size: 11 } } },
+            datalabels: {
+              color: '#fff',
+              font: { weight: 'bold', size: 12 },
+              formatter: (value, ctx) => {
+                let sum = ctx.chart.data.datasets[0].data.reduce((a,b) => a+b, 0);
+                return sum > 0 ? ((value*100)/sum).toFixed(1)+'%' : '';
+              },
+              display: ctx => ctx.dataset.data[ctx.dataIndex] > 0,
+            }
+          }
+        }
+      });
+    }
+
+    // Defect Category Pie Chart
+    const defectData = {{ defect_distribution | tojson }};
+    const ctxDefect = document.getElementById('qcl-chart-defect');
+    if (ctxDefect) {
+      new Chart(ctxDefect, {
+        type: 'doughnut',
+        data: {
+          labels: defectData.length > 0 ? defectData.map(d => d.label) : ['Tidak ada data'],
+          datasets: [{
+            data: defectData.length > 0 ? defectData.map(d => d.count) : [0],
+            backgroundColor: defectData.length > 0 ? chartColors.slice(0, defectData.length) : ['#484f58'],
+            borderWidth: 0,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { color: '#8b949e', padding: 12, font: { size: 11 } } },
+            datalabels: {
+              color: '#fff',
+              font: { weight: 'bold', size: 12 },
+              formatter: (value, ctx) => {
+                let sum = ctx.chart.data.datasets[0].data.reduce((a,b) => a+b, 0);
+                return sum > 0 ? ((value*100)/sum).toFixed(1)+'%' : '';
+              },
+              display: ctx => ctx.dataset.data[ctx.dataIndex] > 0,
+            }
+          }
+        }
+      });
+    }
+
+    // Status QC Hold (OPEN vs CLOSE)
+    const ctxStatus = document.getElementById('qcl-chart-status');
+    if (ctxStatus) {
+      new Chart(ctxStatus, {
+        type: 'doughnut',
+        data: {
+          labels: ['OPEN', 'CLOSE'],
+          datasets: [{
+            data: [{{ stats.total_open }}, {{ stats.total_close }}],
+            backgroundColor: ['#f59e0b', '#10b981'],
+            borderWidth: 0,
+            hoverOffset: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '75%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                usePointStyle: true,
+                padding: 24,
+                font: { family: "'Inter', system-ui, sans-serif", size: 13, weight: '500' },
+                color: '#8b949e'
+              }
+            },
+            tooltip: {
+              backgroundColor: '#1f2937',
+              padding: 12,
+              titleFont: { size: 13, family: "'Inter', sans-serif" },
+              bodyFont: { size: 14, family: "'Inter', sans-serif", weight: 'bold' },
+              callbacks: {
+                label: function(context) {
+                  let label = context.label || '';
+                  if (label) label += ': ';
+                  if (context.parsed !== null) label += context.parsed + ' Data';
+                  return label;
+                }
+              }
+            },
+            datalabels: { display: false }
+          }
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}

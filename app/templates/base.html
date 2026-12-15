@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}QC System{% endblock %} — Sistem QC C4.5</title>
+  <meta name="description" content="Sistem Klasifikasi dan Monitoring Quality Control Produk NG dengan Algoritma C4.5">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=2.7">
+  {% block head %}{% endblock %}
+  {% if current_user.is_authenticated %}<meta name="user-role" content="{{ current_user.role.name if current_user.role else 'viewer' }}">{% endif %}
+</head>
+<body>
+
+{% if current_user.is_authenticated %}
+<div class="app-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <a class="sidebar-brand" href="{{ url_for('admin.dashboard') if current_user.role and current_user.role.name in ['admin','kepala_qc'] else url_for('qc_line.dashboard') }}">
+      <div class="sidebar-brand-icon" style="background:transparent;border:none;"><img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo" style="width:100%;height:100%;object-fit:contain;"></div>
+      <div>
+        <div class="sidebar-brand-text" style="font-size:14px;white-space:normal;line-height:1.2;margin-bottom:4px;">PT. SS HEP</div>
+        <div class="sidebar-brand-sub">QC HOLD DSS</div>
+      </div>
+    </a>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Utama</div>
+      <a class="nav-item" href="{{ url_for('admin.dashboard') if current_user.role and current_user.role.name in ['admin','kepala_qc'] else url_for('qc_line.dashboard') }}">
+        <span class="nav-icon"><i class="ri-dashboard-line"></i></span> Dashboard
+      </a>
+
+      <div class="nav-section-label">Data QC</div>
+      <a class="nav-item" href="{{ url_for('admin_qc.qc_hold_page') }}">
+        <span class="nav-icon"><i class="ri-clipboard-line"></i></span> QC Hold
+      </a>
+
+      {% if current_user.role and current_user.role.name == 'admin' %}
+      <a class="nav-item" href="{{ url_for('admin_datasets.dataset_training_page') }}">
+        <span class="nav-icon"><i class="ri-database-2-line"></i></span> Dataset Training
+      </a>
+      <a class="nav-item" href="{{ url_for('admin_datasets.dataset_testing_page') }}">
+        <span class="nav-icon"><i class="ri-test-tube-line"></i></span> Dataset Testing
+      </a>
+      {% endif %}
+
+      {% if current_user.role and current_user.role.name == 'admin' %}
+      <div class="nav-section-label">Model & Analisis</div>
+      <a class="nav-item" href="{{ url_for('admin_model_ml.model_c45_page') }}">
+        <span class="nav-icon"><i class="ri-robot-2-line"></i></span> Model C4.5
+      </a>
+      <a class="nav-item" href="{{ url_for('admin_model_ml.decision_tree_page') }}">
+        <span class="nav-icon"><i class="ri-node-tree"></i></span> Decision Tree
+      </a>
+      {% endif %}
+      {% if current_user.role and current_user.role.name in ['admin','kepala_qc'] %}
+      <a class="nav-item" href="{{ url_for('admin_c45.c45_page') }}">
+        <span class="nav-icon"><i class="ri-flashlight-line"></i></span> Klasifikasi C4.5
+      </a>
+      {% endif %}
+
+      {% if current_user.role and current_user.role.name in ['admin','kepala_qc'] %}
+      <div class="nav-section-label">Laporan</div>
+      <a class="nav-item" href="{{ url_for('admin_reports.reports_page') }}">
+        <span class="nav-icon"><i class="ri-file-chart-line"></i></span> Laporan Bulanan
+      </a>
+      {% endif %}
+
+      {% if current_user.role and current_user.role.name == 'admin' %}
+      <div class="nav-section-label">Administrasi</div>
+      <a class="nav-item" href="{{ url_for('admin_users.users_page') }}">
+        <span class="nav-icon"><i class="ri-group-line"></i></span> Manajemen User
+      </a>
+      <a class="nav-item" href="{{ url_for('admin_master.product_categories_page') }}">
+        <span class="nav-icon"><i class="ri-price-tag-3-line"></i></span> Kategori Produk
+      </a>
+      <a class="nav-item" href="{{ url_for('admin_master.defect_categories_page') }}">
+        <span class="nav-icon"><i class="ri-folder-line"></i></span> Kategori Defect
+      </a>
+      <a class="nav-item" href="{{ url_for('admin_master.decision_actions_page') }}">
+        <span class="nav-icon"><i class="ri-focus-3-line"></i></span> Decision Action
+      </a>
+      {% endif %}
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="dropdown">
+        <div class="user-card" onclick="toggleDropdown(this)">
+          <div class="user-avatar">{{ (current_user.full_name or current_user.username)[0]|upper }}</div>
+          <div class="user-info">
+            <div class="user-info-name truncate">{{ current_user.full_name or current_user.username }}</div>
+            <div class="user-info-role">{{ current_user.role.name if current_user.role else 'no role' }}</div>
+          </div>
+          <span><i class="ri-arrow-down-s-line"></i></span>
+        </div>
+        <div class="dropdown-menu">
+          <a class="dropdown-item" href="{{ url_for('admin_profile.profile_page') }}"><i class="ri-user-settings-line"></i> Profil</a>
+          <div class="dropdown-divider"></div>
+          <a class="dropdown-item danger" href="{{ url_for('auth.logout') }}"><i class="ri-logout-box-r-line"></i> Logout</a>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <div class="main-content">
+    <!-- Topbar -->
+    <header class="topbar">
+      <button class="btn-icon" onclick="toggleSidebar()" id="menu-toggle"><i class="ri-menu-line"></i></button>
+      <div>
+        <div class="topbar-title">{% block page_title %}Dashboard{% endblock %}</div>
+        <div class="topbar-subtitle">{% block page_subtitle %}{% endblock %}</div>
+      </div>
+      <div class="topbar-actions">
+        {% block topbar_actions %}{% endblock %}
+      </div>
+    </header>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-wrap">
+          {% for category, msg in messages %}
+            <div class="flash-msg {{ category }}">
+              {% if category == 'danger' %}<i class="ri-close-circle-line"></i>{% elif category == 'success' %}<i class="ri-checkbox-circle-line"></i>{% else %}<i class="ri-alert-line"></i>{% endif %}
+              {{ msg }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <!-- Page content -->
+    <div class="page-content">
+      {% block content %}{% endblock %}
+    </div>
+    
+    <!-- Hak cipta: tampil di bawah setiap halaman -->
+    <footer class="app-footer">
+      &copy; 2026 Syah Irul Mahruf &middot; Sistem Pendukung Keputusan QC Hold (Algoritma C4.5) &ndash; PT. SS HEP. Hak cipta dilindungi undang-undang.
+    </footer>
+  </div>
+  
+
+</div>
+
+{% else %}
+{% block auth_content %}{% endblock %}
+{% endif %}
+
+<!-- Confirm Dialog -->
+<div class="modal-overlay" id="confirm-overlay">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-header">
+      <div class="modal-title"><i class="ri-alert-line"></i> Konfirmasi</div>
+    </div>
+    <div class="modal-body">
+      <p id="confirm-msg" style="font-size:14px;color:var(--text-secondary);line-height:1.5;">Yakin?</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="confirm-no">Batal</button>
+      <button class="btn" id="confirm-yes"></button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<script src="{{ url_for('static', filename='js/admin.js') }}?v=2.8"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -16,7 +16,7 @@ Jika menggunakan Git, jalankan perintah berikut di terminal/Command Prompt:
 
 ```bash
 git clone <url-repo-github>
-cd c45
+cd Aplikasi_QC_C45
 ```
 
 Atau jika mengunduh berformat `.zip`, cukup ekstrak file tersebut dan buka terminal di dalam folder hasil ekstraknya.
@@ -95,4 +95,5 @@ Buka Browser
 Setelah berhasil login, bisa membuat pengguna (User) tambahan, mengatur Master Data, dan melakukan Manajemen QC Hold!
 
 > **PENTING:** Jika ada fitur yang terasa error terkait _Import Excel_, pastikan benar-benar telah menjalankan _step_ nomor 3 (`pip install -r requirements.txt`) sehingga _library_ seperti `pandas` dan `openpyxl` terinstal dengan benar.
+
 # QC_Hold_DSS
