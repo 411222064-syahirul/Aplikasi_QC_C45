@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Role{% endblock %}
+{% block page_title %}Role{% endblock %}
+{% block page_subtitle %}Kelola role pengguna sistem{% endblock %}
+
+{% block topbar_actions %}
+<button class="btn btn-primary" onclick="RolesPage.openCreate()"><i class="ri-add-line"></i> Tambah Role</button>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title"><i class="ri-shield-user-line"></i> Daftar Role</div>
+      <div class="card-subtitle">Role yang masih dipakai user tidak bisa dihapus</div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table id="roles-table">
+      <thead>
+        <tr>
+          <th>Nama Role</th>
+          <th>Deskripsi</th>
+          <th>Jumlah User</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td colspan="4" class="table-empty"><div class="spinner"></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Role -->
+<div class="modal-overlay" id="role-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="role-modal-title">Tambah Role</div>
+      <button class="btn-icon" onclick="Modal.close('role-modal')"><i class="ri-close-line"></i></button>
+    </div>
+    <div class="modal-body">
+      <form id="role-form" onsubmit="event.preventDefault(); RolesPage.saveRole();">
+        <div class="form-group">
+          <label class="form-label" for="role-name">Nama Role <span style="color:var(--danger)">*</span></label>
+          <input id="role-name" type="text" class="form-control" placeholder="Contoh: auditor" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="role-desc">Deskripsi</label>
+          <textarea id="role-desc" class="form-control" rows="3" placeholder="Penjelasan singkat..."></textarea>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="Modal.close('role-modal')">Batal</button>
+      <button class="btn btn-primary" onclick="RolesPage.saveRole()"><i class="ri-save-line"></i> Simpan</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>RolesPage.load();</script>
+{% endblock %}

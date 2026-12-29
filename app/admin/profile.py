@@ -15,8 +15,12 @@ def profile_page():
 @login_required
 def update_profile():
     data = request.json
+    email = data.get('email', current_user.email)
+    if User.query.filter(User.email == email, User.id != current_user.id).first():
+        return jsonify({'error': 'Email sudah digunakan oleh user lain'}), 409
+
     current_user.full_name = data.get('full_name', current_user.full_name)
-    current_user.email = data.get('email', current_user.email)
+    current_user.email = email
     
     db.session.commit()
     log_audit('UPDATE_PROFILE', 'users', current_user.id)

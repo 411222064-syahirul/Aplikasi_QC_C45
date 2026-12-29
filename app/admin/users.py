@@ -65,9 +65,13 @@ def update_user(uid):
         if User.query.filter_by(nip=d.get('nip')).first():
             return jsonify({'error': f"NIP {d.get('nip')} sudah digunakan oleh user lain"}), 409
 
+    email = d.get('email', u.email)
+    if User.query.filter(User.email == email, User.id != uid).first():
+        return jsonify({'error': 'Email sudah digunakan oleh user lain'}), 409
+
     u.full_name = d.get('full_name', u.full_name)
     u.nip = d.get('nip', u.nip)
-    u.email = d.get('email', u.email)
+    u.email = email
     u.role_id = d.get('role_id') or None
     u.is_active = d.get('is_active', u.is_active)
     if d.get('password'):
@@ -119,7 +123,10 @@ def create_role():
 def update_role(rid):
     r = Role.query.get_or_404(rid)
     d = request.json
-    r.name = d.get('name', r.name)
+    name = d.get('name', r.name)
+    if Role.query.filter(Role.name == name, Role.id != rid).first():
+        return jsonify({'error': 'Nama role sudah ada'}), 409
+    r.name = name
     r.description = d.get('description', r.description)
     db.session.commit()
     log_audit('UPDATE', 'roles', rid, {'name': r.name})
